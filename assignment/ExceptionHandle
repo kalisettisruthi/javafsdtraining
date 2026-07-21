@@ -1,0 +1,23 @@
+public class ExceptionHandle {
+    public static void main(String[] args) {
+        System.out.println("Program started.");
+
+        try {
+            int dividend = 10;
+            int divisor = 0;
+            // This line causes an ArithmeticException
+            int result = dividend / divisor; 
+            
+            // This line will be skipped because of the error above
+            System.out.println("Result: " + result); 
+            
+        } catch (ArithmeticException e) {
+            // This block executes because an ArithmeticException occurred
+            System.out.println("Error caught: Cannot divide a number by zero!");
+            System.out.println("System message: " + e.getMessage());
+        }
+
+        // The program successfully moves on to this line instead of crashing
+        System.out.println("Program finished safely.");
+    }
+}

@@ -1,0 +1,92 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Custom exception for out-of-stock items
+class OutOfStockException extends Exception {
+    public OutOfStockException(String message) {
+        super(message);
+    }
+}
+
+// Product class to store item details
+class Product {
+    private int id;
+    private String name;
+    private double price;
+    private int stock;
+
+    public Product(int id, String name, double price, int stock) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+        this.stock = stock;
+    }
+
+    public int getId() { return id; }
+    public String getName() { return name; }
+    public double getPrice() { return price; }
+    public int getStock() { return stock; }
+
+    public void reduceStock() throws OutOfStockException {
+        if (this.stock <= 0) {
+            throw new OutOfStockException("Sorry, " + this.name + " is out of stock!");
+        }
+        this.stock--;
+    }
+}
+
+// Main E-Commerce Application
+public class Ecommerce {
+    public static void main(String[] args) {
+        // ArrayList to store the product catalog
+        ArrayList<Product> catalog = new ArrayList<>();
+        catalog.add(new Product(101, "Laptop", 999.99, 2));
+        catalog.add(new Product(102, "Smartphone", 499.99, 0)); // Out of stock
+        catalog.add(new Product(103, "Headphones", 79.99, 5));
+
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("--- Welcome to the TechStore ---");
+        
+        // Display available products
+        for (Product p : catalog) {
+            System.out.println("ID: " + p.getId() + " | " + p.getName() + " | $" + p.getPrice() + " | Stock: " + p.getStock());
+        }
+
+        // Try-Catch block to handle user interaction and purchase errors
+        try {
+            System.out.print("\nEnter the Product ID you want to buy: ");
+            String input = scanner.nextLine();
+            
+            // This might throw a NumberFormatException if user types letters
+            int chosenId = Integer.parseInt(input); 
+
+            Product selectedProduct = null;
+            for (Product p : catalog) {
+                if (p.getId() == chosenId) {
+                    selectedProduct = p;
+                    break;
+                }
+            }
+
+            // Handle invalid Product ID
+            if (selectedProduct == null) {
+                System.out.println("Product ID not found in our catalog.");
+                return;
+            }
+
+            // Attempt to purchase (might throw OutOfStockException)
+            selectedProduct.reduceStock();
+            System.out.println("Success! You bought a " + selectedProduct.getName() + " for $" + selectedProduct.getPrice());
+
+        } catch (NumberFormatException e) {
+            System.out.println("Error: Invalid input format. Please enter numbers only for the Product ID.");
+        } catch (OutOfStockException e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("An unexpected error occurred: " + e.getMessage());
+        } finally {
+            scanner.close();
+            System.out.println("\nThank you for visiting TechStore!");
+        }
+    }
+}
